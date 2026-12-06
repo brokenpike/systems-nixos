@@ -1816,6 +1816,11 @@ tenants made under the old rule, so `legacyTenants` keeps `t1`…`t6` for its
 domain only; remove it once that installation is upgraded and its tenants
 renamed.
 
+Since 2026-12-03 the Docker VM is public as `<tenant>.vegtamr.online`
+through a Cloudflare tunnel, with Cloudflare Access in front, so the
+`visurex-docker.local` names are gone from `/etc/hosts` (see
+~/Projects/VisureX/README.md).
+
 ## Qwen3.6 MTP on gz302 (2026-11-27)
 
 - No newer Qwen of this size exists: the Qwen3.8 line is 27B dense, the
