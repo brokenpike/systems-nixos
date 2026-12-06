@@ -2041,3 +2041,27 @@ No package in the update broke the network.
 - Separately: Mains udev events fire every 4-5 minutes on gz302 (the dock's
   USB-C power reconnecting), so the shared rule in configuration.nix keeps
   re-applying `balanced`. Armoury Crate's Turbo (Windows) never applies here.
+
+## niri on latitude5400: minimal first session (2026-12-06, trial)
+
+Trying niri on the thin client, on branch `try-niri-latitude5400`: merge with
+`--ff-only` if it works, delete the branch if not, so main stays clean. The
+first version is deliberately small so the first rebuild is small:
+
+- Root `niri.nix`, opt-in like `vm.nix`, imported only from
+  `hosts/latitude5400/default.nix`: just `programs.niri.enable = true`
+  (nixpkgs niri 26.04). It adds niri to `displayManager.sessionPackages`, so
+  niri shows up as another session in GDM's picker; GNOME stays installed.
+- The niri module pins niri as GDM's default session via `mkDefault`
+  (`services.displayManager.defaultSession = "niri"`). niri.nix pins `"gnome"`
+  back, so niri is only used when picked from the login screen and a broken
+  session never locks anyone out.
+- No config.kdl, bar or launcher yet. niri's built-in default config works as
+  is: Super+T opens alacritty (installed via home.nix). Super+D (fuzzel) and
+  Super+Alt+L (swaylock) do nothing until those exist; waybar/fuzzel/swaylock
+  and a host-gated config.kdl in home.nix are the follow-up if the session
+  proves itself.
+- Side effects of the module, all small: xdg-desktop-portal config for niri
+  (gnome + gtk portals, xdg-desktop-portal-gnome as an extra portal),
+  gnome-keyring (mkDefault, already on with GNOME), the swaylock PAM service,
+  and nautilus on dbus for the portal file chooser (`useNautilus`, default on).
