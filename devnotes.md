@@ -1,5 +1,31 @@
 # Dev notes
 
+## Repo renamed hn7306 → systems-nixos, local dirs consolidated (2026-12-06)
+
+**Why:** the GitHub repo was named after one host (`brokenpike/hn7306`), which
+was misleading. It is now `brokenpike/systems-nixos` and manages all four hosts
+(`hn7306`, `phoenix`, `gz302`, `latitude5400`).
+
+**What changed:**
+
+- GitHub: repo renamed via web UI (Settings → Name → `systems-nixos`). The old
+  URL still redirects.
+- Each host's local copy moved to `~/systems-nixos`:
+
+  | Host | Old path | New path |
+  |------|----------|----------|
+  | hn7306 | `~/nixos-config` | `~/systems-nixos` |
+  | gz302 | `~/Documents/hn7306` | `~/systems-nixos` |
+  | phoenix | `~/Documents/hn7306` | `~/systems-nixos` |
+  | latitude5400 | `~/Projects/hn7306` | `~/systems-nixos` |
+
+- Remote URL updated on all hosts:
+
+      git remote set-url origin https://github.com/brokenpike/systems-nixos.git
+
+**Reference:** update paths in the "Updating daily" section's `cd ~/nixos-config`
+and `--flake ~/nixos-config` references to `~/systems-nixos`.
+
 ## Boxes VM has no internet while a Tailscale exit node is active (2026-09-20)
 
 **Symptom:** The Windows VM in GNOME Boxes gets a DHCP lease on `virbr0`
@@ -342,7 +368,7 @@ model list) all read them, so nothing is duplicated any more.
 
     ollama pull <model>      # nothing downloads automatically
     # edit local.llm.model in hosts/hn7306/default.nix, then:
-    sudo nixos-rebuild switch --flake ~/nixos-config
+    sudo nixos-rebuild switch --flake ~/systems-nixos
 
 Hermes needs a context of at least 64,000 tokens; an assertion in hermes.nix
 fails the build with a clear message if `contextLength` is lower.
@@ -381,10 +407,10 @@ and changes daily; update it on purpose with `nix flake update hermes-agent`.
 `nixpkgs-stable` is unused, so leave it out. `nixos-hardware` is pinned to a
 commit (see "Internal speakers"), so updating it does nothing.
 
-    cd ~/nixos-config
+    cd ~/systems-nixos
     nix flake update nixpkgs home-manager determinate
     nix build .#nixosConfigurations.hn7306.config.system.build.toplevel --dry-run
-    sudo nixos-rebuild switch --flake ~/nixos-config
+    sudo nixos-rebuild switch --flake ~/systems-nixos
 
 **After every switch, check the three things that break silently (no error, just
 wrong behaviour):**
