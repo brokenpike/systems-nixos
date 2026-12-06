@@ -95,9 +95,9 @@ in
           ];
         };
 
-        # OpenCode's model (local.llm.opencode.model). Q4 generated 51% faster
-        # than Q8_0 on hn7306 with equal prompt speed. One slot: OpenCode is
-        # its only user.
+        # OpenCode's model until 2026-12-06, replaced by qwen4-35b (see
+        # local.llm.opencode.model). Q4 generated 51% faster than Q8_0 on
+        # hn7306 with equal prompt speed. One slot: OpenCode is its only user.
         "qwen3-coder-30b" = {
           cmd = server vulkan [
             "--model ${models}/qwen3-coder-30b-a3b/Qwen3-Coder-30B-A3B-Instruct-UD-Q4_K_XL.gguf"

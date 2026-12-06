@@ -50,7 +50,7 @@ in
   local.llm = {
     baseURL = "http://127.0.0.1:8080/v1";
     model = "qwen3.6-35b";
-    opencode.model = "qwen3-coder-30b";
+    opencode.model = "qwen4-35b";
     # Runs alone; switching to it unloads the pair (llama-swap.nix).
     extraModels = [
       "qwen3-coder-next"

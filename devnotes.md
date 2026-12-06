@@ -1,5 +1,20 @@
 # Dev notes
 
+## qwen4-35b is gz302's OpenCode model; qwen3-coder-30b unloaded (2026-12-06)
+
+**Decision:** `local.llm.opencode.model` on gz302 moves from `qwen3-coder-30b`
+to `qwen4-35b`, and the loaded `qwen3-coder-30b` is unloaded to free its memory.
+`qwen3-coder-30b` stays defined in `llama-swap.nix` and in the `qwen` group, so
+it still loads on request; it is just no longer OpenCode's default. `qwen4-35b`
+leaves `extraModels` because it is the default now and `home.nix` adds that
+automatically.
+
+**Why:** qwen4-35b (Qwen4-35B-A3B) is the successor to the Qwen3 coder pair and
+is already preloaded on gz302, so OpenCode starts against a warm model. See the
+pin entry below for how it was made to run. The old model was evicted at runtime
+through llama-swap's management API (`POST /api/models/unload/qwen3-coder-30b`)
+rather than by restarting the service.
+
 ## qwen4-35b on gz302: pin llama.cpp for the Qwen4 pre-tokenizer (2026-12-06)
 
 **Symptom:** qwen4-35b (Qwen4-35B-A3B UD-Q5_K_M, added to gz302 on
