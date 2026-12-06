@@ -12,8 +12,21 @@
 }:
 
 let
+  # b12974 first build supporting the Qwen4 pre-tokenizer
+  # (b12870 fails with "unknown pre-tokenizer type: qwen4").
+  qwen4 = pkgs.llama-cpp.overrideAttrs (old: {
+    src = pkgs.fetchFromGitHub {
+      owner = "ggml-org";
+      repo = "llama.cpp";
+      rev = "72a780e6a6b5e64aee96379f67765760003d7948";
+      sha256 = "sha256-eciNOwTlAy/5aRVGewyJwHK14khsYqZ9KQ4ADmvbqk8=";
+    };
+    # Different package-lock.json than nixpkgs; fetched at b12974
+    npmDepsHash = "sha256-ogXf1Ay3TnCLbkMcXVHdZhxL3PzJdlMT+RyXpcy/Qrw=";
+  });
+
   # Vulkan beat ROCm on hn7306.
-  vulkan = pkgs.llama-cpp.override {
+  vulkan = qwen4.override {
     vulkanSupport = true;
   };
 
@@ -54,11 +67,10 @@ in
       # per-request timings (the speed check in AGENTS.md).
       logToStdout = "both";
 
-      # A dedicated server: load the pair at boot and never unload it (no ttl),
-      # so no client waits for a model to load.
+      # A dedicated server: load the trial model at boot and never unload it
+      # (no ttl), so no client waits for it to load.
       hooks.on_startup.preload = [
-        "qwen3.6-35b"
-        "qwen3-coder-30b"
+        "qwen4-35b"
       ];
 
       models = {
@@ -164,15 +176,28 @@ in
           ];
           ttl = 1800;
         };
+
+        # Qwen4-35B-A3B (Dec 2026): successor to Qwen3.6-35B-A3B. 35B MoE,
+        # 3B active. Q5_K_M is 41 GiB (2-part GGUF). Added to the qwen group
+        # and made OpenCode's default model (2026-12-06).
+        "qwen4-35b" = {
+          cmd = server vulkan [
+            "--model ${models}/qwen4-35b-a3b/UD-Q5_K_M/Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf"
+            "--ctx-size ${toString config.local.llm.contextLength}"
+            "--parallel 1"
+          ];
+          ttl = 1800;
+        };
       };
 
-      # Both stay loaded together, about 64 GiB with context.
+      # Three stay loaded together, about 97 GiB with context.
       groups.qwen = {
         swap = false;
         exclusive = true;
         members = [
           "qwen3.6-35b"
           "qwen3-coder-30b"
+          "qwen4-35b"
         ];
       };
     };

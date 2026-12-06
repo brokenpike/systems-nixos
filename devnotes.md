@@ -1,5 +1,38 @@
 # Dev notes
 
+## qwen4-35b on gz302: pin llama.cpp for the Qwen4 pre-tokenizer (2026-12-06)
+
+**Symptom:** qwen4-35b (Qwen4-35B-A3B UD-Q5_K_M, added to gz302 on
+2026-12-06) failed to load:
+
+    error loading model vocabulary: unknown pre-tokenizer type: 'qwen4'
+
+**Cause:** nixpkgs' llama-cpp is 1.1.0 (tag `v1.1.0`), which does not know
+the Qwen4 pre-tokenizer. The first build that supports it is b12974
+(commit `72a780e6a6b5e64aee96379f67765760003d7948`); b12870 fails the same
+way. A flake update does not help: as of 2026-12-06 the latest
+`nixos-unstable` still ships 1.1.0, so the user's preference to avoid an
+override had no alternative.
+
+**Fix:** `hosts/gz302/llama-swap.nix` pins llama.cpp with `overrideAttrs`
+(the `qwen4` derivation; `vulkan` now derives from it). The pinned tree's
+`package-lock.json` differs from what nixpkgs expects, so it also needs a
+fresh `npmDepsHash`. The pin is gz302-only: hn7306 does not run qwen4-35b.
+
+Hash gotchas hit: `nix-prefetch-url` and `nix-prefetch-url --unpack`
+return different values; use `--unpack` for a `fetchFromGitHub` src, then
+`nix hash convert --hash-algo sha256 <base32>` for the SRI form.
+
+**Retiring the pin:** once nixpkgs ships llama.cpp newer than b12974 (a tag
+after `v1.1.0`), check with:
+
+    nix eval --raw .#nixosConfigurations.gz302.pkgs.llama-cpp.src.rev
+
+and delete the `qwen4` override, pointing `vulkan` back at
+`pkgs.llama-cpp`. Verify with the preloaded qwen4-35b loading at boot:
+
+    journalctl -u llama-swap -o cat | grep -i vocab | tail -1
+
 ## Repo renamed hn7306 → systems-nixos, local dirs consolidated (2026-12-06)
 
 **Why:** the GitHub repo was named after one host (`brokenpike/hn7306`), which
