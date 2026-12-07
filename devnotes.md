@@ -2058,3 +2058,20 @@ config is unchanged; it mounts by filesystem UUID, which both devices share.
 - `sgdisk` is not installed (gptfdisk); it was run from the store via
   `nix build nixpkgs#gptfdisk`. `partx -a` reports errors for the
   partitions that already exist; that is harmless.
+
+## Windows moved itself first in the UEFI boot order (2026-12-07)
+
+After a session in Windows, hn7306 booted straight into Windows. The BIOS
+was untouched: Windows had put Windows Boot Manager (`Boot000B`) ahead of
+systemd-boot (`Boot0004`, `\EFI\systemd\systemd-bootx64.efi`) in BootOrder.
+Updates, repairs and partition changes in Windows do this. NixOS needs no
+change; systemd-boot finds Windows on the shared ESP and lists it.
+
+- Fix: `efibootmgr -o 0004,000B,...` (efibootmgr is not installed; run it
+  from the store via `nix build nixpkgs#efibootmgr`). Keep the other entries
+  in the list; `-o` only reorders.
+- Prevent it from Windows (admin prompt):
+  `bcdedit /set {fwbootmgr} displayorder {bootmgr} /addlast`. Large feature
+  updates can still reset it.
+- The many `VenHw(...)` "Linux Boot Manager" entries are created by the
+  firmware; leave them.
