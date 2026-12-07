@@ -2041,3 +2041,20 @@ No package in the update broke the network.
 - Separately: Mains udev events fire every 4-5 minutes on gz302 (the dock's
   USB-C power reconnecting), so the shared rule in configuration.nix keeps
   re-applying `balanced`. Armoury Crate's Turbo (Windows) never applies here.
+
+## /scratch grows into the free gap after Windows C: (2026-12-07)
+
+hn7306's disk had 260 GiB unpartitioned between p3 (Windows C:) and p7
+(`/scratch`), and `/scratch` was 90% full. Growing p7 backwards would have
+meant moving 764 GB offline, so the gap became p9 (`scratch2`, 1 MiB
+aligned, `sgdisk -a 2048 -n 9:0:0`) and was added to the btrfs filesystem
+with `btrfs device add /dev/nvme0n1p9 /scratch`. `/scratch` is now 1.09 TiB
+across p7 and p9: data single, metadata DUP, no balance needed. The Nix
+config is unchanged; it mounts by filesystem UUID, which both devices share.
+
+- Losing either partition loses `/scratch`. Both are on the same SSD, so in
+  practice the risk is about the same as before.
+- Undo: `btrfs device remove /dev/nvme0n1p9 /scratch` (needs room on p7).
+- `sgdisk` is not installed (gptfdisk); it was run from the store via
+  `nix build nixpkgs#gptfdisk`. `partx -a` reports errors for the
+  partitions that already exist; that is harmless.
