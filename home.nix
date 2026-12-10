@@ -63,6 +63,8 @@ in
     cowsay
     deadnix
     direnv
+    dnsutils # dig, nslookup, delv
+    doggo # dig with friendlier output; DoH/DoT
     evince
     ffmpeg # audio for whisper-cli: -vn -ac 1 -ar 16000
     fish
@@ -87,6 +89,7 @@ in
     proton-pass
     protonmail-desktop # Proton Mail + Calendar
     python3Packages.huggingface-hub # hf download: GGUFs for llama-swap
+    rdap # registrar data, the structured successor to whois
     signal-desktop
     srtTranslate # let binding above
     tilix
@@ -95,6 +98,7 @@ in
     uv
     vscode
     whisperVulkan # let binding above; whisper-cli
+    whois
     wl-clipboard # helix system clipboard (space + y yanks to it)
   ];
 
