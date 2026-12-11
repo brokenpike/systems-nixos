@@ -12,21 +12,9 @@
 }:
 
 let
-  # b12974 first build supporting the Qwen4 pre-tokenizer
-  # (b12870 fails with "unknown pre-tokenizer type: qwen4").
-  qwen4 = pkgs.llama-cpp.overrideAttrs (old: {
-    src = pkgs.fetchFromGitHub {
-      owner = "ggml-org";
-      repo = "llama.cpp";
-      rev = "72a780e6a6b5e64aee96379f67765760003d7948";
-      sha256 = "sha256-eciNOwTlAy/5aRVGewyJwHK14khsYqZ9KQ4ADmvbqk8=";
-    };
-    # Different package-lock.json than nixpkgs; fetched at b12974
-    npmDepsHash = "sha256-ogXf1Ay3TnCLbkMcXVHdZhxL3PzJdlMT+RyXpcy/Qrw=";
-  });
-
-  # Vulkan beat ROCm on hn7306.
-  vulkan = qwen4.override {
+  # Vulkan beat ROCm on hn7306. Needs llama.cpp v1.1.1 or later for
+  # qwen4-35b's pre-tokenizer (devnotes.md, 2026-12-06 and 2026-12-11).
+  vulkan = pkgs.llama-cpp.override {
     vulkanSupport = true;
   };
 

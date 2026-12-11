@@ -2086,3 +2086,13 @@ via GNOME). scott joins `scanner` and `lp`. ipp-usb was left out: it claims
 the printer's USB interface and can clash with CUPS's own USB backend.
 
 - Test: `scanimage -L` (after logging out and in for the new groups).
+
+## gz302 llama.cpp pin retired (2026-12-11)
+
+nixpkgs now ships llama.cpp v1.1.1, three commits ahead of the pinned b12974
+(`72a780e`) and none behind, and its `src/llama-vocab.cpp` knows the `qwen4`
+pre-tokenizer. The `qwen4` override in `hosts/gz302/llama-swap.nix` is gone;
+`vulkan` derives from `pkgs.llama-cpp` again, so gz302 gets llama.cpp from
+the binary cache instead of building it. Upstream now tags semver releases
+(`v1.1.1`) instead of `bNNNN` builds; compare a release with a commit via
+`gh api repos/ggml-org/llama.cpp/compare/<commit>...v<version>`.
