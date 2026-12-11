@@ -171,6 +171,8 @@ in
         "qwen4-35b" = {
           cmd = server vulkan [
             "--model ${models}/qwen4-35b-a3b/UD-Q5_K_M/Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf"
+            # Image input for Open WebUI; without it the server is text-only.
+            "--mmproj ${models}/qwen4-35b-a3b/mmproj-F16.gguf"
             "--ctx-size ${toString config.local.llm.contextLength}"
             "--parallel 1"
           ];
@@ -178,7 +180,7 @@ in
         };
       };
 
-      # Three stay loaded together, about 97 GiB with context.
+      # Three stay loaded together, about 98 GiB with context.
       groups.qwen = {
         swap = false;
         exclusive = true;

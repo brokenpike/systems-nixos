@@ -2096,3 +2096,15 @@ pre-tokenizer. The `qwen4` override in `hosts/gz302/llama-swap.nix` is gone;
 the binary cache instead of building it. Upstream now tags semver releases
 (`v1.1.1`) instead of `bNNNN` builds; compare a release with a commit via
 `gh api repos/ggml-org/llama.cpp/compare/<commit>...v<version>`.
+
+## qwen4-35b gets its mmproj (2026-12-11)
+
+Open WebUI on gz302 refused images for qwen4-35b ("image input is not
+supported ... you may need to provide the mmproj"): only the two UD-Q5_K_M
+shards had been downloaded. The model is multimodal (unsloth's
+Qwen4-35B-A3B-GGUF is tagged image-text-to-text), so its entry now loads
+`mmproj-F16.gguf` (857 MiB) from the same repo, like the other vision models
+here. The `qwen` group grows to about 98 GiB, under the 104 GiB cap.
+
+    hf download unsloth/Qwen4-35B-A3B-GGUF mmproj-F16.gguf \
+      --local-dir /srv/models/qwen4-35b-a3b
