@@ -135,6 +135,13 @@
   services.printing.enable = true;
   services.printing.drivers = [ pkgs.cnijfilter2 ];
 
+  # Scanning via SANE. The pixma backend drives the Canon TS7450i over USB;
+  # sane-airscan finds driverless (eSCL/WSD) scanners on the network.
+  hardware.sane = {
+    enable = true;
+    extraBackends = [ pkgs.sane-airscan ];
+  };
+
   # --- Users ---
 
   # Set a password with passwd after first boot.
@@ -146,6 +153,8 @@
       "wheel"
       "render"
       "video"
+      "scanner"
+      "lp"
     ];
     # OpenSSH keys, a backup to Tailscale SSH for logins over the LAN or the
     # USB4 cable (Tailscale SSH answers port 22 on the tailnet and does not

@@ -2075,3 +2075,14 @@ change; systemd-boot finds Windows on the shared ESP and lists it.
   updates can still reset it.
 - The many `VenHw(...)` "Linux Boot Manager" entries are created by the
   firmware; leave them.
+
+## Scanning with SANE (2026-12-10)
+
+The Canon TS7450i (USB `04a9:18f7`) printed but could not scan: SANE was
+never enabled. sane-backends 1.4.0's pixma backend lists the TS7450i, so
+`hardware.sane.enable` in configuration.nix is enough for USB;
+`sane-airscan` is added for driverless network scanners (Avahi is already on
+via GNOME). scott joins `scanner` and `lp`. ipp-usb was left out: it claims
+the printer's USB interface and can clash with CUPS's own USB backend.
+
+- Test: `scanimage -L` (after logging out and in for the new groups).
